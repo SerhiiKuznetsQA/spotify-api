@@ -6,15 +6,29 @@ export class PlayList {
     this.request = request;
   }
 
-  async getPlaylistById(id: string, token: string) {
+  async getPlaylistById(id: string) {
     const response = await this.request.get(
       `https://api.spotify.com/v1/playlists/${id} `,
+      {}
+    );
+    return response;
+  }
+
+  async createPlayList(
+    userId: string,
+    data: {
+      name: string;
+      description: string;
+      public: boolean;
+    }
+  ) {
+    const response = await this.request.post(
+      `https://api.spotify.com/v1/users/${userId}/playlists`,
       {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        data: data,
       }
     );
+
     return response;
   }
 }

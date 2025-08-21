@@ -28,4 +28,12 @@ export const test = base.extend<Fixtures>({
     expect(token).toBeDefined();
     await use(token);
   },
+  request: async ({ token }, use) => {
+    const context = await request.newContext({
+      extraHTTPHeaders: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    await use(context);
+  },
 });
