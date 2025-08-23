@@ -2,22 +2,24 @@ import { expect, request } from "@playwright/test";
 import { test } from "../fixtures/fixtures";
 import { PlayList } from "../controllers/Playlist.controller";
 
-test(`get playlist by id , should be returned`, async ({ request }) => {
-  const playlist = new PlayList(request);
-  const response = await playlist.getPlaylistById(`3cEYpjA9oz9GiPac4AsH4n`);
-
+test(`get playlist by id , should be returned`, async ({ client }) => {
+  const response = await client.playlist.getPlaylistById(
+    `1mOPL6DH00l1Rr8bW5TfUn`
+  );
+  console.log(await response.json());
   expect(response.status()).toBe(200);
 });
 
-test(`create playlist , should be created`, async ({ request }) => {
+test(`create playlist , should be created`, async ({ client }) => {
   const data = {
     name: "My First Playlist",
     description: "For My hard feature Training",
     public: false,
   };
-  const playlist = new PlayList(request);
-  const userIdResponse = await request.get(`https://api.spotify.com/v1/me`, {});
+  const userIdResponse = await client.users.getCurrentUsersProfile();
   const userId = (await userIdResponse.json()).id;
-  const response = await playlist.createPlayList(`${userId}`, data);
-  expect(response.status()).toBe(200);
+  console.log(`USER ID ${userId}`);
+  const response = await client.playlist.createPlayList(`${userId}`, data);
+  console.log(await response.json());
+  expect(response.status()).toBe(201);
 });

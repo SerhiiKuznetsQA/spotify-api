@@ -1,39 +1,32 @@
 import { test as base, expect, request } from "@playwright/test";
+import { SpotifyTokenResponse, TokenHelper } from "./TokenHelper";
+import { use } from "express/lib/application";
+import { APIClient } from "../controllers/APIClient";
 
 type Fixtures = {
-  token: string;
+  tokens: SpotifyTokenResponse;
+  client: APIClient;
 };
 
 export const test = base.extend<Fixtures>({
-  token: async ({ request }, use) => {
-    const response = await request.post(
-      `https://accounts.spotify.com/api/token`,
-      {
-        form: {
-          grant_type: "client_credentials",
-        },
-        headers: {
-          Authorization:
-            "Basic " +
-            Buffer.from(
-              process.env.SPOTIFY_CLIENT_ID +
-                ":" +
-                process.env.SPOTIFY_CLIENT_SECRET
-            ).toString("base64"),
-        },
-      }
-    );
-    expect(response.status()).toBe(200);
-    const token = (await response.json()).access_token;
-    expect(token).toBeDefined();
-    await use(token);
+  tokens: async ({}, use) => {
+    const apiContext = await request.newContext();
+
+    let tokens = await TokenHelper.getToken();
+    tokens = await TokenHelper.refreshTokenIfNeeded(tokens, apiContext);
+
+    await use(tokens);
   },
-  request: async ({ token }, use) => {
+  request: async ({ tokens }, use) => {
     const context = await request.newContext({
       extraHTTPHeaders: {
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${tokens.access_token}`,
       },
     });
     await use(context);
+  },
+  client: async ({ request }, use) => {
+    const client = new APIClient(request);
+    await use(client);
   },
 });

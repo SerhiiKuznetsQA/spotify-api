@@ -28,13 +28,12 @@ test("get token should be valid", async ({ request }) => {
   expect(token).toBeDefined();
 });
 
-test.skip(`get show ,should be a valid`, async ({ request, token }) => {
+test.skip(`get show ,should be a valid`, async ({ request }) => {
   const id = `38bS44xjbVVZ3No3ByF1dJ`;
-  const response = await request.get(`https://api.spotify.com/v1/shows/${id}`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
+  const response = await request.get(
+    `https://api.spotify.com/v1/shows/${id}`,
+    {}
+  );
   expect(response.status()).toBe(200);
   const responseBody = await response.json();
   expect(responseBody).toBeDefined();
@@ -42,12 +41,8 @@ test.skip(`get show ,should be a valid`, async ({ request, token }) => {
 
 test.skip(`get show by name using query params should be in a list`, async ({
   request,
-  token,
 }) => {
   const response = await request.get(`https://api.spotify.com/v1/search`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
     params: {
       q: "qa балачки",
       type: "show",
@@ -56,4 +51,29 @@ test.skip(`get show by name using query params should be in a list`, async ({
   expect(response.status()).toBe(200);
   const responseBody = await response.json();
   expect(responseBody).toBeDefined();
+});
+
+test.skip(`get refresh token`, async ({ request }) => {
+  const response = await request.post(
+    `https://accounts.spotify.com/api/token`,
+    {
+      headers: {
+        Authorization:
+          "Basic " +
+          Buffer.from(
+            process.env.SPOTIFY_CLIENT_ID +
+              ":" +
+              process.env.SPOTIFY_CLIENT_SECRET
+          ).toString("base64"),
+        "content-type": "application/x-www-form-urlencoded",
+      },
+      form: {
+        code: process.env.AUTHORIZATION_CODE!,
+        redirect_uri: process.env.REDIRECT_URL!,
+        grant_type: "authorization_code",
+      },
+    }
+  );
+  const responseBody = await response.json();
+  console.log(responseBody);
 });
